@@ -1,0 +1,7 @@
+metodo,profundidad,energia_esperada,energia_mejor,razon_aprox,p_optimo,p_optimo_muestreo,p_optimo_uniforme,p_factible,mejor_muestra_factible,tiempo_s,evaluaciones
+fuerza_bruta,-,,59.087584,1.000000,1.000000,,0.000244,,True,0.001776,4096
+recocido_simulado,-,,59.087584,1.000000,0.850000,,0.000244,,True,1.630280,144000
+aleatorio_uniforme,-,576.070353,59.087584,0.875791,0.000244,0.000732,0.000244,0.120850,True,,0
+qaoa_statevector,1,146.518556,59.087584,0.978994,0.001007,0.000732,0.000244,0.463634,True,0.164653,204
+qaoa_statevector,2,119.580001,59.087584,0.985466,0.001367,0.001953,0.000244,0.578482,True,1.541856,1035
+qaoa_statevector,3,112.634806,59.087584,0.987135,0.001316,0.000977,0.000244,0.493154,True,5.244456,2359

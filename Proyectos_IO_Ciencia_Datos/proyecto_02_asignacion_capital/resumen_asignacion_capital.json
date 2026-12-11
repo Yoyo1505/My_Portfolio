@@ -1,0 +1,13 @@
+{
+  "iniciativas_evaluadas": 12,
+  "iniciativas_activas": 6,
+  "capital_asignado_musd": 85.0,
+  "capital_disponible_musd": 85.0,
+  "retorno_esperado_total_musd": 17.05,
+  "roic_portafolio_pct": 20.06,
+  "simulacion_macro": {
+    "n_escenarios": 300,
+    "roi_promedio_esperado_pct": 16.62,
+    "peor_escenario_roi_pct": -1.16
+  }
+}

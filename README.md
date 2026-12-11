@@ -26,6 +26,16 @@ Shareable GIFs of every project are in [`share/`](share/README.md), and each pro
 
 Once Pages is enabled the demos are served at `https://<user>.github.io/<repo>/`.
 
+## Work in progress
+
+Early versions (documentation in Spanish) that I am improving one by one.
+
+| Project | What it is | Code |
+|---|---|---|
+| **Attention Is All You Need** | Transformer from the paper, written for study and trained on a toy sequence-reversal task on a laptop CPU. | [`attention-is-all-you-need/`](attention-is-all-you-need) |
+| **Operations research + data science** | Climate-finance project selection (MILP) and capital allocation under CVaR, on synthetic data. | [`Proyectos_IO_Ciencia_Datos/`](Proyectos_IO_Ciencia_Datos) |
+| **Decision intelligence and quantum** | ETF allocation with walk-forward validation, and inventory optimisation with a classically simulated QAOA. | [`proyectos_decision_cuantica/`](proyectos_decision_cuantica) |
+
 ## Demos: how each one works
 
 **Dashboard (Opex Control).** Sign in, filter by division, region, account group and weeks, drill from division down to store, review alerts and export tables as admin.

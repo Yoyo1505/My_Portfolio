@@ -13,3 +13,8 @@ dashboard/aggs/
 .DS_Store
 Thumbs.db
 *.zip
+.pytest_cache/
+checkpoints/
+*.pt
+# cache de precios de Yahoo: run.py la vuelve a descargar
+proyectos_decision_cuantica/1_decision_mercado/data/

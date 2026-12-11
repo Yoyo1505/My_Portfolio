@@ -1,0 +1,4 @@
+comparacion,diferencia_sharpe,ic95_bajo,ic95_alto,prob_diferencia_menor_igual_0
+Modelo con volumen - Modelo sin volumen (ablacion),-0.3020127711315671,-0.6929425764497925,0.08120301827683585,0.9275
+Modelo con volumen - Pesos iguales,-0.4250821441269059,-0.8811324035572048,0.022226242312249213,0.9685
+Modelo con volumen - Comprar y mantener SPY,-0.3431970522600366,-0.9322743575952913,0.22937824624253356,0.8735

@@ -1,0 +1,4 @@
+politica,unidades_perdidas_dia_aprox,unidades_perdidas_dia_sim,costo_faltante_dia_aprox,costo_faltante_dia_sim,costo_inventario_dia_aprox,costo_inventario_dia_sim
+base_z165,3.7129,3.1502,21.4477,18.2025,70.2294,71.6676
+optimizada_con_presupuesto,9.1785,7.1747,51.4879,40.3478,49.5893,52.5832
+optimizada_sin_presupuesto,3.9629,3.2630,21.9065,18.0893,68.9683,70.6814

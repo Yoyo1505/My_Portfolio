@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Interactivo · Finanzas Climáticas (IO + Ciencia de Datos)</title>
+  <style>
+    :root {
+      --bg: #0b131e;
+      --surface: #121e2e;
+      --surface-2: #18273b;
+      --text: #e6eef8;
+      --muted: #9bb0c9;
+      --accent: #10b981;
+      --accent-2: #38bdf8;
+      --border: #24364d;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 1.5rem 1rem 4rem;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0f2922 0%, #10253a 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    h1 { font-size: 1.9rem; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--muted); font-size: 1rem; }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 { font-size: 1.25rem; margin-bottom: 1rem; color: var(--accent); }
+    h3 { font-size: 1.05rem; margin-bottom: 0.6rem; color: var(--accent-2); }
+
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--accent);
+      color: #a7f3d0;
+    }
+    .scenario-desc {
+      background: #0d1724;
+      border-left: 4px solid var(--accent-2);
+      padding: 0.9rem 1.1rem;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .control-group label strong { color: var(--accent-2); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .kpi .num { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .kpi .label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+    .progress-wrap { margin-bottom: 1rem; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #0a1019;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--accent-2); background: rgba(56, 189, 248, 0.06); }
+    tr.selected { background: rgba(16, 185, 129, 0.08); }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pill-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .pill-no { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+    .status-msg {
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+    .status-ok { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+    .status-warn { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
+  </style>
+</head>
+<body>
+  <p style="padding:8px 12px;border:1px solid #d4a017;border-radius:6px"><strong>Demo simplificada:</strong> datos sint&eacute;ticos ilustrativos y una regla greedy en JavaScript. La optimizaci&oacute;n exacta est&aacute; en <code>proyecto_01_finanzas_climaticas/main.py</code>.</p>
+<div class="container">
+    <header>
+      <span class="badge">Simulador Interactivo · Proyecto 01 · Finanzas Climáticas</span>
+      <h1>Optimización de Portafolios Climáticos y Redes Eléctricas</h1>
+      <p class="subtitle">
+        Ajusta los parámetros o elige un escenario ilustrativo para simular en tiempo real qué proyectos
+        (Solar, Eólica, Baterías BESS, Modernización de Red y Bonos Verdes) selecciona el motor de optimización.
+      </p>
+    </header>
+
+    <section>
+      <h2>1. Escenarios Predefinidos y Parámetros de Simulación</h2>
+      <div class="scenario-bar">
+        <button class="btn active" onclick="aplicarEscenario('base', this)">Escenario Base</button>
+        <button class="btn" onclick="aplicarEscenario('acelerado', this)">Transición Acelerada (Alto Carbono)</button>
+        <button class="btn" onclick="aplicarEscenario('fiscal', this)">Restricción Fiscal (Presupuesto Bajo)</button>
+        <button class="btn" onclick="aplicarEscenario('resiliencia', this)">Alta Resiliencia Climática</button>
+      </div>
+      <div id="scenarioDesc" class="scenario-desc">
+        <strong>Escenario Base:</strong> Equilibrio entre retorno financiero y reducción de emisiones con un presupuesto estándar de $220M USD y meta de 380 kt CO₂.
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label>Presupuesto Disponible <strong id="valBudget">$220M</strong></label>
+          <input type="range" id="budget" min="100" max="320" step="10" value="220" oninput="simular()" />
+        </div>
+        <div class="control-group">
+          <label>Meta Mínima CO₂ <strong id="valTarget">380 kt</strong></label>
+          <input type="range" id="targetCo2" min="150" max="550" step="10" value="380" oninput="simular()" />
+        </div>
+        <div class="control-group">
+          <label>Peso Impacto CO₂ (λ) <strong id="valLambda">0.08</strong></label>
+          <input type="range" id="lambdaCo2" min="0.01" max="0.20" step="0.01" value="0.08" oninput="simular()" />
+        </div>
+        <div class="control-group">
+          <label>Aversión al Riesgo (γ) <strong id="valGamma">12</strong></label>
+          <input type="range" id="gammaRisk" min="0" max="30" step="1" value="12" oninput="simular()" />
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Resultados de la Optimización en Tiempo Real</h2>
+      <div id="statusMsg" class="status-msg status-ok">Meta de descarbonización cumplida dentro del presupuesto.</div>
+
+      <div class="kpi-row">
+        <div class="kpi"><div class="num" id="kpiCount">0</div><div class="label">Proyectos Seleccionados</div></div>
+        <div class="kpi"><div class="num" id="kpiCapex">$0M</div><div class="label">CAPEX Asignado</div></div>
+        <div class="kpi"><div class="num" id="kpiCo2">0 kt</div><div class="label">CO₂ Evitado Total</div></div>
+        <div class="kpi"><div class="num" id="kpiReturn">0%</div><div class="label">Retorno Ponderado</div></div>
+        <div class="kpi"><div class="num" id="kpiRisk">0.00</div><div class="label">Riesgo Climático Prom.</div></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Uso de Presupuesto</span><span id="pctBudget">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="barBudget" style="width: 0%"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Cumplimiento Meta CO₂</span><span id="pctCo2">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="barCo2" style="width: 0%"></div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Portafolio Detallado de Proyectos</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Estado</th>
+              <th>ID</th>
+              <th>Tecnología</th>
+              <th>Región</th>
+              <th>CAPEX ($M)</th>
+              <th>Retorno ML (%)</th>
+              <th>CO₂ Evitado (kt)</th>
+              <th>Riesgo Climático</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const proyectos = [
+      { id: "CLIM-01", tipo: "Modernizacion_Red", region: "Sur", capex: 39.34, ret: 10.45, co2: 79.46, riesgo: 0.35 },
+      { id: "CLIM-02", tipo: "Baterias_BESS", region: "Centro", capex: 19.83, ret: 11.90, co2: 48.38, riesgo: 0.23 },
+      { id: "CLIM-03", tipo: "Solar", region: "Norte", capex: 28.50, ret: 10.80, co2: 55.10, riesgo: 0.18 },
+      { id: "CLIM-04", tipo: "Eolica", region: "Costera", capex: 34.10, ret: 11.20, co2: 68.40, riesgo: 0.29 },
+      { id: "CLIM-05", tipo: "Bono_Verde", region: "Centro", capex: 15.00, ret: 8.90, co2: 24.50, riesgo: 0.12 },
+      { id: "CLIM-06", tipo: "Eolica", region: "Norte", capex: 38.29, ret: 10.38, co2: 70.86, riesgo: 0.32 },
+      { id: "CLIM-07", tipo: "Solar", region: "Costera", capex: 31.59, ret: 11.00, co2: 52.75, riesgo: 0.28 },
+      { id: "CLIM-08", tipo: "Baterias_BESS", region: "Sur", capex: 22.40, ret: 12.10, co2: 51.20, riesgo: 0.19 },
+      { id: "CLIM-09", tipo: "Solar", region: "Centro", capex: 13.58, ret: 11.60, co2: 25.52, riesgo: 0.07 },
+      { id: "CLIM-10", tipo: "Modernizacion_Red", region: "Norte", capex: 26.80, ret: 10.10, co2: 58.30, riesgo: 0.21 },
+      { id: "CLIM-11", tipo: "Eolica", region: "Costera", capex: 36.15, ret: 11.59, co2: 73.69, riesgo: 0.09 },
+      { id: "CLIM-12", tipo: "Solar", region: "Sur", capex: 38.18, ret: 10.77, co2: 76.30, riesgo: 0.29 }
+    ];
+
+    const escenarios = {
+      base: {
+        budget: 220, target: 380, lambda: 0.08, gamma: 12,
+        desc: "<strong>Escenario Base:</strong> Equilibrio entre retorno financiero y reducción de emisiones con un presupuesto estándar de $220M USD y meta de 380 kt CO₂."
+      },
+      acelerado: {
+        budget: 280, target: 480, lambda: 0.16, gamma: 8,
+        desc: "<strong>Transición Acelerada:</strong> Simula un precio alto del carbono (λ=0.16) y mayor financiamiento verde ($280M USD), priorizando proyectos de alto impacto en CO₂ y almacenamiento BESS."
+      },
+      fiscal: {
+        budget: 140, target: 250, lambda: 0.06, gamma: 15,
+        desc: "<strong>Restricción Fiscal:</strong> Presupuesto limitado ($140M USD). El optimizador busca máxima eficiencia de CO₂ por cada dólar invertido."
+      },
+      resiliencia: {
+        budget: 220, target: 340, lambda: 0.07, gamma: 26,
+        desc: "<strong>Alta Resiliencia Climática:</strong> Penalización fuerte al riesgo climático físico (γ=26). Descarta proyectos vulnerables en zonas costeras o de alto estrés térmico."
+      }
+    };
+
+    function aplicarEscenario(key, btn) {
+      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const e = escenarios[key];
+      document.getElementById('budget').value = e.budget;
+      document.getElementById('targetCo2').value = e.target;
+      document.getElementById('lambdaCo2').value = e.lambda;
+      document.getElementById('gammaRisk').value = e.gamma;
+      document.getElementById('scenarioDesc').innerHTML = e.desc;
+      simular();
+    }
+
+    function simular() {
+      const budget = parseFloat(document.getElementById('budget').value);
+      const target = parseFloat(document.getElementById('targetCo2').value);
+      const lambda = parseFloat(document.getElementById('lambdaCo2').value);
+      const gamma = parseFloat(document.getElementById('gammaRisk').value);
+
+      document.getElementById('valBudget').textContent = `$${budget}M`;
+      document.getElementById('valTarget').textContent = `${target} kt`;
+      document.getElementById('valLambda').textContent = lambda.toFixed(2);
+      document.getElementById('valGamma').textContent = gamma;
+
+      // Calcular utilidad neta por dólar para optimización
+      const scored = proyectos.map((p, idx) => {
+        const retMusd = p.capex * (p.ret / 100);
+        const util = retMusd + lambda * p.co2 - gamma * p.riesgo;
+        return { ...p, idx, util, ratio: util / p.capex, selected: false };
+      }).sort((a, b) => b.ratio - a.ratio);
+
+      let usedCapex = 0;
+      let totalCo2 = 0;
+      for (const p of scored) {
+        if (usedCapex + p.capex <= budget && p.util > 0) {
+          p.selected = true;
+          usedCapex += p.capex;
+          totalCo2 += p.co2;
+        }
+      }
+
+      const sel = scored.filter(p => p.selected);
+      const weightedRet = sel.length ? sel.reduce((s, p) => s + p.capex * p.ret, 0) / usedCapex : 0;
+      const avgRisk = sel.length ? sel.reduce((s, p) => s + p.riesgo, 0) / sel.length : 0;
+
+      document.getElementById('kpiCount').textContent = sel.length;
+      document.getElementById('kpiCapex').textContent = `$${usedCapex.toFixed(1)}M`;
+      document.getElementById('kpiCo2').textContent = `${totalCo2.toFixed(1)} kt`;
+      document.getElementById('kpiReturn').textContent = `${weightedRet.toFixed(2)}%`;
+      document.getElementById('kpiRisk').textContent = avgRisk.toFixed(2);
+
+      const pctB = Math.min(100, (usedCapex / budget) * 100);
+      const pctC = Math.min(100, (totalCo2 / target) * 100);
+      document.getElementById('pctBudget').textContent = `${pctB.toFixed(1)}%`;
+      document.getElementById('barBudget').style.width = `${pctB}%`;
+      document.getElementById('pctCo2').textContent = `${((totalCo2 / target) * 100).toFixed(1)}%`;
+      document.getElementById('barCo2').style.width = `${pctC}%`;
+
+      const statusEl = document.getElementById('statusMsg');
+      if (totalCo2 >= target) {
+        statusEl.className = "status-msg status-ok";
+        statusEl.textContent = `Meta cumplida: ${totalCo2.toFixed(1)} kt CO₂ evitadas (supera la meta de ${target} kt) usando $${usedCapex.toFixed(1)}M de $${budget}M.`;
+      } else {
+        statusEl.className = "status-msg status-warn";
+        statusEl.textContent = `Alerta: Con $${budget}M solo se alcanzan ${totalCo2.toFixed(1)} kt CO₂ (faltan ${(target - totalCo2).toFixed(1)} kt para la meta). Aumenta el presupuesto o el peso λ.`;
+      }
+
+      // Renderizar tabla ordenada por ID original
+      const byId = [...scored].sort((a, b) => a.idx - b.idx);
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = byId.map(p => `
+        <tr class="${p.selected ? 'selected' : ''}">
+          <td><span class="pill ${p.selected ? 'pill-ok' : 'pill-no'}">${p.selected ? 'Seleccionado' : 'Descartado'}</span></td>
+          <td><strong>${p.id}</strong></td>
+          <td>${p.tipo}</td>
+          <td>${p.region}</td>
+          <td>$${p.capex.toFixed(2)}M</td>
+          <td>${p.ret.toFixed(2)}%</td>
+          <td>${p.co2.toFixed(2)}</td>
+          <td>${p.riesgo.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    }
+
+    simular();
+  </script>
+</body>
+</html>

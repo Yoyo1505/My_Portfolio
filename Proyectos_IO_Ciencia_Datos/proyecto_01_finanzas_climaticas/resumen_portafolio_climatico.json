@@ -1,0 +1,13 @@
+{
+  "proyectos_evaluados": 30,
+  "proyectos_seleccionados": 7,
+  "capex_asignado_musd": 216.96,
+  "presupuesto_disponible_musd": 220.0,
+  "co2_evitado_total_kt": 426.96,
+  "retorno_esperado_ponderado_pct": 10.97,
+  "riesgo_climatico_promedio": 0.233,
+  "metricas_ml": {
+    "r2_retorno": 0.178,
+    "r2_co2": 0.913
+  }
+}

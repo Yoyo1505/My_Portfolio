@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Interactivo · Asignación Dinámica de Capital (IO + Ciencia de Datos)</title>
+  <style>
+    :root {
+      --bg: #0c101d;
+      --surface: #141b2d;
+      --surface-2: #1c253d;
+      --text: #e8edf7;
+      --muted: #9aa8c7;
+      --accent: #6366f1;
+      --accent-2: #38bdf8;
+      --border: #283554;
+      --success: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 1.5rem 1rem 4rem;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #1b1f3b 0%, #12213d 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    h1 { font-size: 1.9rem; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--muted); font-size: 1rem; }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 { font-size: 1.25rem; margin-bottom: 1rem; color: #a5b4fc; }
+
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.active {
+      background: rgba(99, 102, 241, 0.25);
+      border-color: var(--accent);
+      color: #c7d2fe;
+    }
+    .scenario-desc {
+      background: #0d1221;
+      border-left: 4px solid var(--accent-2);
+      padding: 0.9rem 1.1rem;
+      border-radius: 6px;
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .control-group label strong { color: var(--accent-2); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .kpi .num { font-size: 1.5rem; font-weight: 700; color: var(--success); }
+    .kpi .label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--accent-2); background: rgba(56, 189, 248, 0.06); }
+    tr.active-row { background: rgba(99, 102, 241, 0.09); }
+    .alloc-bar-bg {
+      width: 100px;
+      height: 8px;
+      background: #0a0e1a;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .alloc-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .pill-on { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .pill-off { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <p style="padding:8px 12px;border:1px solid #d4a017;border-radius:6px"><strong>Demo simplificada:</strong> datos sint&eacute;ticos ilustrativos y una regla greedy en JavaScript. La optimizaci&oacute;n exacta est&aacute; en <code>proyecto_02_asignacion_capital/main.py</code>.</p>
+<div class="container">
+    <header>
+      <span class="badge">Simulador Interactivo · Proyecto 02 · Asignación de Capital</span>
+      <h1>Motor de Asignación Dinámica de Capital (ML + CVaR)</h1>
+      <p class="subtitle">
+        Simula choques macroeconómicos (PIB, tasas de interés) y aversión al riesgo extremo (CVaR 95%) para ver cómo
+        el optimizador reasigna el capital entre iniciativas de IA, I+D, Infraestructura y M&amp;A.
+      </p>
+    </header>
+
+    <section>
+      <h2>1. Escenarios Macroeconómicos y Controles</h2>
+      <div class="scenario-bar">
+        <button class="btn active" onclick="aplicarEscenario('base', this)">Escenario Base</button>
+        <button class="btn" onclick="aplicarEscenario('tasas', this)">Alza de Tasas + Inflación</button>
+        <button class="btn" onclick="aplicarEscenario('recesion', this)">Recesión / Choque PIB</button>
+        <button class="btn" onclick="aplicarEscenario('boom', this)">Expansión Tecnológica</button>
+      </div>
+      <div id="scenarioDesc" class="scenario-desc">
+        <strong>Escenario Base:</strong> Crecimiento moderado del PIB (+2.0%) y tasas estables. El modelo balancea crecimiento (I+D, IA) con infraestructura.
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label>Capital Disponible <strong id="valCap">$85M</strong></label>
+          <input type="range" id="capital" min="40" max="120" step="5" value="85" oninput="simular()" />
+        </div>
+        <div class="control-group">
+          <label>Choque PIB (Δ%) <strong id="valGdp">0.0%</strong></label>
+          <input type="range" id="gdpShock" min="-4.0" max="4.0" step="0.5" value="0.0" oninput="simular()" />
+        </div>
+        <div class="control-group">
+          <label>Choque Tasa Interés (Δ%) <strong id="valRate">+0.5%</strong></label>
+          <input type="range" id="rateShock" min="-1.5" max="3.5" step="0.5" value="0.5" oninput="simular()" />
+        </div>
+        <div class="control-group">
+          <label>Aversión al Riesgo CVaR <strong id="valCvar">0.35</strong></label>
+          <input type="range" id="lambdaCvar" min="0.0" max="1.0" step="0.05" value="0.35" oninput="simular()" />
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. KPIs del Portafolio Optimizado</h2>
+      <div class="kpi-row">
+        <div class="kpi"><div class="num" id="kpiActivas">0</div><div class="label">Iniciativas Activas</div></div>
+        <div class="kpi"><div class="num" id="kpiAsignado">$0M</div><div class="label">Capital Asignado</div></div>
+        <div class="kpi"><div class="num" id="kpiRetorno">$0M</div><div class="label">Retorno Esperado</div></div>
+        <div class="kpi"><div class="num" id="kpiRoic">0%</div><div class="label">ROIC del Portafolio</div></div>
+        <div class="kpi"><div class="num" id="kpiPeor">$0M</div><div class="label">Retorno Peor Escenario</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Asignación Óptima por Iniciativa</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Estado</th>
+              <th>ID</th>
+              <th>Categoría</th>
+              <th>Rango (Min–Max)</th>
+              <th>ROI Ajustado (%)</th>
+              <th>Capital Asignado</th>
+              <th>Retorno Esperado ($M)</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const iniciativas = [
+      { id: "CAP-01", cat: "Automatizacion_IA", min: 3.44, max: 18.86, roi: 19.8, beta: 0.7, sensRate: -0.4 },
+      { id: "CAP-02", cat: "Expansion_Comercial", min: 4.50, max: 16.00, roi: 15.2, beta: 1.6, sensRate: -1.1 },
+      { id: "CAP-03", cat: "I_D_Producto", min: 5.58, max: 18.46, roi: 16.9, beta: 1.1, sensRate: -0.8 },
+      { id: "CAP-04", cat: "M_A", min: 8.00, max: 22.00, roi: 14.5, beta: 1.4, sensRate: -1.4 },
+      { id: "CAP-05", cat: "I_D_Producto", min: 3.88, max: 21.52, roi: 23.4, beta: 0.9, sensRate: -0.5 },
+      { id: "CAP-06", cat: "Infraestructura", min: 5.14, max: 15.57, roi: 18.1, beta: 0.5, sensRate: -0.6 },
+      { id: "CAP-07", cat: "Infraestructura", min: 3.85, max: 10.96, roi: 17.9, beta: 0.5, sensRate: -0.5 },
+      { id: "CAP-08", cat: "Expansion_Comercial", min: 4.00, max: 14.00, roi: 13.8, beta: 1.5, sensRate: -1.2 },
+      { id: "CAP-09", cat: "Infraestructura", min: 5.10, max: 11.52, roi: 20.6, beta: 0.6, sensRate: -0.4 },
+      { id: "CAP-10", cat: "Automatizacion_IA", min: 3.00, max: 12.50, roi: 18.9, beta: 0.8, sensRate: -0.5 }
+    ];
+
+    const escenarios = {
+      base: {
+        cap: 85, gdp: 0.0, rate: 0.5, cvar: 0.35,
+        desc: "<strong>Escenario Base:</strong> Crecimiento moderado y tasas estables (+0.5%). El modelo balancea iniciativas de IA, I+D e Infraestructura."
+      },
+      tasas: {
+        cap: 75, gdp: -0.5, rate: 2.5, cvar: 0.55,
+        desc: "<strong>Alza de Tasas + Inflación:</strong> Las tasas suben +2.5%, castigando fuertemente proyectos apalancados (M&A y Expansión Comercial). El capital migra hacia Automatización IA e Infraestructura defensiva."
+      },
+      recesion: {
+        cap: 65, gdp: -3.0, rate: 0.0, cvar: 0.75,
+        desc: "<strong>Recesión / Choque PIB (-3.0%):</strong> Caen los proyectos cíclicos (beta PIB alto) y sube la aversión al riesgo CVaR (0.75). Se prioriza eficiencia operativa."
+      },
+      boom: {
+        cap: 110, gdp: 3.0, rate: -0.5, cvar: 0.15,
+        desc: "<strong>Expansión Tecnológica:</strong> Fuerte crecimiento (+3.0%) y tasas a la baja. Se activa mayor presupuesto ($110M) para capturar alto retorno en I+D, IA y Expansión."
+      }
+    };
+
+    function aplicarEscenario(key, btn) {
+      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const e = escenarios[key];
+      document.getElementById('capital').value = e.cap;
+      document.getElementById('gdpShock').value = e.gdp;
+      document.getElementById('rateShock').value = e.rate;
+      document.getElementById('lambdaCvar').value = e.cvar;
+      document.getElementById('scenarioDesc').innerHTML = e.desc;
+      simular();
+    }
+
+    function simular() {
+      const capTotal = parseFloat(document.getElementById('capital').value);
+      const gdp = parseFloat(document.getElementById('gdpShock').value);
+      const rate = parseFloat(document.getElementById('rateShock').value);
+      const cvar = parseFloat(document.getElementById('lambdaCvar').value);
+
+      document.getElementById('valCap').textContent = `$${capTotal}M`;
+      document.getElementById('valGdp').textContent = `${gdp >= 0 ? '+' : ''}${gdp.toFixed(1)}%`;
+      document.getElementById('valRate').textContent = `${rate >= 0 ? '+' : ''}${rate.toFixed(1)}%`;
+      document.getElementById('valCvar').textContent = cvar.toFixed(2);
+
+      // Calcular ROI ajustado por macro y penalización CVaR
+      const evals = iniciativas.map((ini, idx) => {
+        const roiAdj = ini.roi + (gdp * ini.beta) + (rate * ini.sensRate);
+        const riesgoCola = (Math.abs(ini.beta) * 2.2 + Math.abs(ini.sensRate) * 1.5);
+        const score = roiAdj - cvar * riesgoCola;
+        return { ...ini, idx, roiAdj, score, asignado: 0, activa: false };
+      }).sort((a, b) => b.score - a.score);
+
+      let restante = capTotal;
+      for (const ini of evals) {
+        if (restante >= ini.min && ini.score > 4.0) {
+          const alloc = Math.min(ini.max, restante);
+          ini.asignado = alloc;
+          ini.activa = true;
+          restante -= alloc;
+        }
+      }
+
+      const activas = evals.filter(i => i.activa);
+      const totalAsig = activas.reduce((s, i) => s + i.asignado, 0);
+      const totalRet = activas.reduce((s, i) => s + i.asignado * (i.roiAdj / 100), 0);
+      const roic = totalAsig > 0 ? (totalRet / totalAsig) * 100 : 0;
+      const peorEsc = totalRet * (1 - 0.65 * (0.5 + cvar * 0.3));
+
+      document.getElementById('kpiActivas').textContent = activas.length;
+      document.getElementById('kpiAsignado').textContent = `$${totalAsig.toFixed(1)}M`;
+      document.getElementById('kpiRetorno').textContent = `$${totalRet.toFixed(2)}M`;
+      document.getElementById('kpiRoic').textContent = `${roic.toFixed(2)}%`;
+      document.getElementById('kpiPeor').textContent = `$${peorEsc.toFixed(2)}M`;
+
+      const byId = [...evals].sort((a, b) => a.idx - b.idx);
+      document.getElementById('tableBody').innerHTML = byId.map(i => {
+        const pct = (i.asignado / i.max) * 100;
+        const retM = i.asignado * (i.roiAdj / 100);
+        return `
+          <tr class="${i.activa ? 'active-row' : ''}">
+            <td><span class="pill ${i.activa ? 'pill-on' : 'pill-off'}">${i.activa ? 'Activa' : 'Pausada'}</span></td>
+            <td><strong>${i.id}</strong></td>
+            <td>${i.cat}</td>
+            <td>$${i.min.toFixed(1)}M – $${i.max.toFixed(1)}M</td>
+            <td>${i.roiAdj.toFixed(2)}%</td>
+            <td>
+              <div class="alloc-bar-bg"><div class="alloc-bar-fill" style="width:${pct}%"></div></div>
+              <strong>$${i.asignado.toFixed(2)}M</strong>
+            </td>
+            <td>$${retM.toFixed(2)}M</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    simular();
+  </script>
+</body>
+</html>
